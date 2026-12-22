@@ -1,0 +1,25 @@
+name: Sync to GitCode
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push branch to GitCode
+        env:
+          GITCODE_USERNAME: ${{ secrets.GITCODE_USERNAME }}
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          git remote add gitcode "https://${GITCODE_USERNAME}:${GITCODE_TOKEN}@gitcode.com/ZYouXPro/ZYOUX-ROM-Changelog.git"
+          git push gitcode "HEAD:refs/heads/${BRANCH_NAME}" --force
